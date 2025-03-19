@@ -5,9 +5,9 @@ import os
 
 #ENVIRONMENT DIRECTORIES
 #Change to the root path of you installation directories. (ex. c:\\tools\bigdatatools\spark-3.5.2-bin-hadoop3)
-spark_home = f"C:{os.sep}DevApps{os.sep}bigdatatools{os.sep}spark-3.5.2-bin-hadoop3" # Change to own hadoop-folder. Use double slashes when needed. You can also use os.sep instead of the double slaches.
-hadoop_home = f"C:{os.sep}DevApps{os.sep}bigdatatools{os.sep}hadoop-3.4.0-win10-x64" # For windows: use the hadoop folder in bigdatatools. For linux/mac: Try with provided hadoop folder in bigdatatools, if that doesn't work, download hadoop from the apache website: https://hadoop.apache.org/release/3.4.0.html
-java_home = "C:"+ os.sep + "Program Files" + os.sep +"Java" +os.sep + "jdk-11"
+spark_home = "/Applications/Tools/bigdatatools/spark-3.5.2-bin-hadoop3" # Change to own hadoop-folder. Use double slashes when needed. You can also use os.sep instead of the double slaches.
+hadoop_home = "/Applications/Tools/bigdatatools/hadoop-3.4.0-win10-x64" # For windows: use the hadoop folder in bigdatatools. For linux/mac: Try with provided hadoop folder in bigdatatools, if that doesn't work, download hadoop from the apache website: https://hadoop.apache.org/release/3.4.0.html
+java_home = "/Library/Java/JavaVirtualMachines/jdk-17.jdk/Contents/Home"
 #########################
 
 # DO NOT CHANGE ANYTHING BELOW THIS LINE
@@ -39,6 +39,8 @@ def startLocalCluster(appName, partitions=4):
         .appName(appName) \
    .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension") \
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog") \
+        .config("spark.driver.memory", "8g") \
+        .config("spark.executor.memory", "8g") \
         .config("spark.sql.shuffle.partitions", partitions) \
         .config("spark.executor.extraJavaOptions",
                 "-Dsasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username=RHUIVNZYHMOODAKC password=/bkAQpKgCWjkPfTgxRY973VOhKf+MmwFulZLrAdrwdlXUTta0AUvNjo/8U57R8/w;") \
