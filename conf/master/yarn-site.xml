@@ -1,0 +1,13 @@
+<configuration>
+    <property>
+        <name>yarn.resourcemanager.hostname</name><value>master.hadoop</value>
+    </property>
+    <property>
+        <name>yarn.nodemanager.address</name>
+        <value>0.0.0.0:8041</value>
+    </property>
+    <property>
+        <name>yarn.nodemanager.webapp.address</name>
+        <value>0.0.0.0:8042</value>
+    </property>
+</configuration>
