@@ -1,7 +1,5 @@
 from configparser import ConfigParser
-from delta import configure_spark_with_delta_pip
 from pathlib import Path
-from pyspark.sql import SparkSession
 import os
 
 spark_home = "/opt/homebrew/opt/apache-spark/libexec"
@@ -28,21 +26,6 @@ def setup_environment():
 def list_environment():
     for key, value in os.environ.items():
         print(f'{key}: {value}')
-
-
-def get_spark_session(app_name, partitions=4):
-    builder = (SparkSession.builder
-        .appName(app_name)
-        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
-        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
-        .config("spark.sql.shuffle.partitions", partitions)
-        .config("spark.executor.extraJavaOptions",
-                "-Dsasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username=RHUIVNZYHMOODAKC password=/bkAQpKgCWjkPfTgxRY973VOhKf+MmwFulZLrAdrwdlXUTta0AUvNjo/8U57R8/w;") \
-        .config("spark.executor.extraJavaOptions", "-Dsasl.mechanism=PLAIN")
-        .master("local[*]"))
-
-    extra_packages = ["org.apache.spark:spark-sql-kafka-0-10_2.12:3.4.0", get_property("driver_repo"), "org.elasticsearch:elasticsearch-spark-30_2.12:8.15.2"]
-    return configure_spark_with_delta_pip(builder, extra_packages=extra_packages).getOrCreate()
 
 
 def get_property(property_name):
