@@ -24,4 +24,4 @@ JOIN bike_types bt ON bl.biketypeid = bt.biketypeid""")
 
 #LOAD
 print(vehicle_dim.show(40))
-vehicle_dim.write.format('parquet').mode('overwrite').save('../data_warehouse/vehiclesDim')
+vehicle_dim.write.format('parquet').mode('overwrite').save('../../spark-warehouse/vehicleDim')

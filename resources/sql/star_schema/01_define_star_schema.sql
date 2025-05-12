@@ -50,7 +50,7 @@ CREATE TABLE vehicle_dim
     type       VARCHAR(50) NOT NULL
 );
 
-CREATE TABLE lock_dim
+CREATE TABLE station_dim
 (
     lock_id    INT         NOT NULL PRIMARY KEY,
     station_id VARCHAR(50) NOT NULL,
@@ -59,7 +59,7 @@ CREATE TABLE lock_dim
     number     VARCHAR(20),
     zipcode    VARCHAR(20),
     district   VARCHAR(100),
-    gps_coord  VARCHAR(100)
+    gps_coord  point
 );
 
 CREATE TABLE rides_fact

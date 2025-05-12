@@ -35,4 +35,7 @@ FROM
 ORDER BY
   calendarDate""")
 
-date_dim.show()
+
+#LOAD
+print(date_dim.show(40))
+date_dim.write.format('parquet').mode('overwrite').save('../../spark-warehouse/dateDim')

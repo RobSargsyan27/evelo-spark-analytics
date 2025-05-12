@@ -1,0 +1,5 @@
+weather_id,weather_type
+1, PLEASANT
+2, UNPLEASANT
+3, NEUTRAL
+4, UNKNOWN
