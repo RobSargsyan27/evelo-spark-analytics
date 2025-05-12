@@ -1,7 +1,15 @@
 <configuration>
     <property>
+        <name>dfs.datanode.hostname</name>
+        <value>worker1.hadoop</value>
+    </property>
+    <property>
         <name>dfs.namenode.name.dir</name>
         <value>/usr/local/hadoop/data/nameNode</value>
+    </property>
+    <property>
+        <name>dfs.namenode.safemode.threshold-pct</name>
+        <value>0.1</value>
     </property>
     <property>
         <name>dfs.datanode.data.dir</name>
@@ -13,14 +21,14 @@
     </property>
     <property>
         <name>dfs.datanode.address</name>
-        <value>0.0.0.0:50000</value>
+        <value>0.0.0.0:50010</value>
     </property>
     <property>
         <name>dfs.datanode.http.address</name>
-        <value>0.0.0.0:50100</value>
+        <value>0.0.0.0:50075</value>
     </property>
     <property>
         <name>dfs.datanode.ipc.address</name>
-        <value>0.0.0.0:50200</value>
+        <value>0.0.0.0:50020</value>
     </property>
 </configuration>
