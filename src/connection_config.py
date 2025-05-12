@@ -1,14 +1,16 @@
 from configparser import ConfigParser
 from delta import configure_spark_with_delta_pip
+from pathlib import Path
 from pyspark.sql import SparkSession
 import os
 
 spark_home = "/opt/homebrew/opt/apache-spark/libexec"
 hadoop_home = "/opt/homebrew/opt/hadoop/libexec"
 java_home = "/Users/robertsargsyan/Library/Java/JavaVirtualMachines/openjdk-21.0.2/Contents/Home"
+config_path = Path(__file__).resolve().parent.parent/'config.ini'
 
 config = ConfigParser()
-config.read('../../config.ini')
+config.read(config_path)
 cn = 'default'
 
 
