@@ -1,6 +1,7 @@
 from src.utils import config_utils as ConfigUtils
 from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession
+from delta import DeltaTable
 
 ConfigUtils.setup_environment()
 APP_NAME = 'Project'
@@ -44,3 +45,6 @@ def get_db_table(table_name, partition_column=None, num_partitions=None, lower_b
          .option("upperBound", upper_bound))
 
     return reader.load()
+
+def get_delta_table(spark, dim_path):
+    return DeltaTable.forPath(spark, dim_path) if DeltaTable.isDeltaTable(spark, dim_path) else None
