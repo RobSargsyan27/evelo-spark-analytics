@@ -29,23 +29,12 @@ JOIN stations s ON l.stationid = s.stationid
 #LOAD
 station_dim_current = SparkUtils.get_delta_table(spark, dim_path)
 if station_dim_current:
-    station_dim_current.toDF().createOrReplaceTempView('station_dim_current')
-    station_dim_latest.createOrReplaceTempView('station_dim_latest')
-
-    station_dim_changes = spark.sql("""
-    SELECT sdl.station_id,
-        sdl.street AS street,
-        sdl.number AS number,
-        sdl.zipcode AS zipcode,
-        sdl.district AS district,
-        sdl.gps_coord AS gps_coord
-    FROM station_dim_latest sdl
-    LEFT JOIN station_dim_current sdc ON sdl.station_id = sdc.station_id
-    WHERE sdc.station_id IS NULL  
-    """)
-
-    station_dim_changes.show()
-    station_dim_changes.coalesce(1).write.format('delta').mode('append').save(dim_path)
+    (station_dim_current.alias('target')
+     .merge(
+        station_dim_latest.alias('source'),
+        condition='target.station_id = source.station_id')
+     .whenNotMatchedInsertAll()
+     .execute())
 else:
     station_dim_latest.show()
     station_dim_latest.coalesce(1).write.format('delta').mode('append').save(dim_path)
