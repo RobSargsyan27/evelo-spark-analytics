@@ -13,4 +13,4 @@ weather_type_dim = (spark.read
 
 #LOAD
 weather_type_dim.show()
-weather_type_dim.write.format('parquet').mode('overwrite').save('../../spark-warehouse/weatherDim')
+weather_type_dim.coalesce(1).write.format('delta').mode('overwrite').save('../../spark-warehouse/weatherDim')

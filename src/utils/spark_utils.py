@@ -5,6 +5,11 @@ from delta import DeltaTable
 
 ConfigUtils.setup_environment()
 APP_NAME = 'Project'
+properties = {
+    'user': ConfigUtils.get_property('username'),
+    'password': ConfigUtils.get_property('password'),
+    'driver': ConfigUtils.get_property('driver')
+}
 
 def set_app_name(app_name):
     global APP_NAME
@@ -20,6 +25,8 @@ def get_spark_session(partitions=4):
                .config("spark.executor.extraJavaOptions",
                        "-Dsasl.jaas.config=org.apache.kafka.common.security.plain.PlainLoginModule required username=RHUIVNZYHMOODAKC password=/bkAQpKgCWjkPfTgxRY973VOhKf+MmwFulZLrAdrwdlXUTta0AUvNjo/8U57R8/w;") \
                .config("spark.executor.extraJavaOptions", "-Dsasl.mechanism=PLAIN")
+               .config("spark.driver.memory", "4g")
+               .config("spark.executor.memory", "8g")
                .master("local[*]"))
 
     extra_packages = ["org.apache.spark:spark-sql-kafka-0-10_2.12:3.4.0",ConfigUtils.get_property("driver_repo"), "org.elasticsearch:elasticsearch-spark-30_2.12:8.15.2"]
@@ -45,6 +52,10 @@ def get_db_table(table_name, partition_column=None, num_partitions=None, lower_b
          .option("upperBound", upper_bound))
 
     return reader.load()
+
+def run_query_on_db_table(spark , query):
+    return spark.read.jdbc( ConfigUtils.get_property('url'), query, properties=properties )
+
 
 def get_delta_table(spark, dim_path):
     return DeltaTable.forPath(spark, dim_path) if DeltaTable.isDeltaTable(spark, dim_path) else None

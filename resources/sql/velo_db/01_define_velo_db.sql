@@ -104,3 +104,27 @@ CREATE TABLE rides
     EndLockId       INTEGER
     );
 
+CREATE OR REPLACE FUNCTION haversine_km(start_point POINT, end_point   POINT)
+RETURNS numeric AS $$
+DECLARE
+    distance numeric;
+    lat1     numeric := start_point[1];
+    lon1     numeric := start_point[0];
+    lat2     numeric := end_point[1];
+    lon2     numeric := end_point[0];
+    angle    numeric;
+BEGIN
+    IF lat1 = lat2 AND lon1 = lon2 THEN
+        RETURN 0;
+    END IF;
+
+    angle :=
+        COS(radians(lat1)) * COS(radians(lat2)) *
+        COS(radians(lon2) - radians(lon1)) +
+        SIN(radians(lat1)) * SIN(radians(lat2));
+    angle := LEAST(GREATEST(angle, -1), 1);
+    distance := 6371 * ACOS(angle);
+
+    RETURN distance;
+END;
+$$ LANGUAGE plpgsql IMMUTABLE;
