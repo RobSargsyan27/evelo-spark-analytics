@@ -1,5 +1,4 @@
 from datetime import date
-
 from delta import DeltaTable
 from pyspark.sql import functions as F
 from src.utils import config_utils as ConfigUtils

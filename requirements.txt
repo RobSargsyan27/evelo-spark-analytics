@@ -3,3 +3,7 @@ numpy==2.0.2
 pyspark==3.5.2
 delta-spark==3.2.0
 kafka-python==2.0.2
+pyspark-stubs~=3.0.0.post3
+openmeteo_requests~=1.4.0
+requests-cache~=1.2.1
+requests~=2.32.3
