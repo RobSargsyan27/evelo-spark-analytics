@@ -1,0 +1,145 @@
+services:
+  master:
+    image: robertsargsyan27/hadoop-node:1.0.0
+    container_name: hadoop-master
+    hostname: master.hadoop
+    init: true
+    volumes:
+      - ./conf/master/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml
+      - ./conf/master/yarn-site.xml:/usr/local/hadoop/etc/hadoop/yarn-site.xml
+      - ./conf/core-site.xml:/usr/local/hadoop/etc/hadoop/core-site.xml
+      - ./conf/workers:/usr/local/hadoop/etc/hadoop/workers
+    networks:
+      hadoop-net:
+        aliases:
+          - master.hadoop
+        ipv4_address: 172.27.0.2
+    ports:
+      - "9870:9870"
+      - "8088:8088"
+    environment:
+      - HADOOP_CONF_DIR=/usr/local/hadoop/etc/hadoop
+      - HADOOP_HOME=/usr/local/hadoop
+      - HADOOP_COMMON_HOME=/usr/local/hadoop
+      - HADOOP_HDFS_HOME=/usr/local/hadoop
+      - HADOOP_MAPRED_HOME=/usr/local/hadoop
+      - HADOOP_YARN_HOME=/usr/local/hadoop
+      - HDFS_NAMENODE_USER=root
+      - HDFS_DATANODE_USER=root
+      - HDFS_SECONDARYNAMENODE_USER=root
+      - YARN_RESOURCEMANAGER_USER=root
+      - YARN_NODEMANAGER_USER=root
+    command: bash -c "service ssh start \
+      && source /etc/environment \
+      && hdfs namenode -format \
+      && start-dfs.sh \
+      && start-yarn.sh \
+      && tail -f /dev/null"
+
+  worker1:
+    image: robertsargsyan27/hadoop-node:1.0.0
+    container_name: hadoop-worker1
+    hostname: worker1.hadoop
+    init: true
+    volumes:
+      - worker1-data:/usr/local/hadoop/data/dataNode
+      - ./conf/worker1/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml
+      - ./conf/worker1/yarn-site.xml:/usr/local/hadoop/etc/hadoop/yarn-site.xml
+      - ./conf/core-site.xml:/usr/local/hadoop/etc/hadoop/core-site.xml
+      - ./conf/workers:/usr/local/hadoop/etc/hadoop/workers
+    networks:
+      hadoop-net:
+        aliases:
+          - worker1.hadoop
+        ipv4_address: 172.27.0.3
+    ports:
+      - "50000:50010"
+      - "50100:50075"
+      - "50200:50020"
+      - "8001:8001"
+      - "8002:8002"
+      - "27:22"
+    environment:
+      - HADOOP_CONF_DIR=/usr/local/hadoop/etc/hadoop
+      - HADOOP_HOME=/usr/local/hadoop
+      - HADOOP_COMMON_HOME=/usr/local/hadoop
+      - HADOOP_HDFS_HOME=/usr/local/hadoop
+      - HADOOP_MAPRED_HOME=/usr/local/hadoop
+      - HADOOP_YARN_HOME=/usr/local/hadoop
+    command: bash -c "service ssh start && tail -f /dev/null"
+
+  worker2:
+    image: robertsargsyan27/hadoop-node:1.0.0
+    container_name: hadoop-worker2
+    hostname: worker2.hadoop
+    init: true
+    volumes:
+      - worker2-data:/usr/local/hadoop/data/dataNode
+      - ./conf/worker2/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml
+      - ./conf/worker2/yarn-site.xml:/usr/local/hadoop/etc/hadoop/yarn-site.xml
+      - ./conf/core-site.xml:/usr/local/hadoop/etc/hadoop/core-site.xml
+      - ./conf/workers:/usr/local/hadoop/etc/hadoop/workers
+    networks:
+      hadoop-net:
+        aliases:
+          - worker2.hadoop
+        ipv4_address: 172.27.0.4
+    ports:
+      - "50001:50010"
+      - "50101:50075"
+      - "50201:50020"
+      - "8011:8011"
+      - "8012:8012"
+      - "28:22"
+    environment:
+      - HADOOP_CONF_DIR=/usr/local/hadoop/etc/hadoop
+      - HADOOP_HOME=/usr/local/hadoop
+      - HADOOP_COMMON_HOME=/usr/local/hadoop
+      - HADOOP_HDFS_HOME=/usr/local/hadoop
+      - HADOOP_MAPRED_HOME=/usr/local/hadoop
+      - HADOOP_YARN_HOME=/usr/local/hadoop
+    command: bash -c "service ssh start && tail -f /dev/null"
+
+  worker3:
+    image: robertsargsyan27/hadoop-node:1.0.0
+    container_name: hadoop-worker3
+    hostname: worker3.hadoop
+    init: true
+    volumes:
+      - worker3-data:/usr/local/hadoop/data/dataNode
+      - ./conf/worker3/hdfs-site.xml:/usr/local/hadoop/etc/hadoop/hdfs-site.xml
+      - ./conf/worker3/yarn-site.xml:/usr/local/hadoop/etc/hadoop/yarn-site.xml
+      - ./conf/core-site.xml:/usr/local/hadoop/etc/hadoop/core-site.xml
+      - ./conf/workers:/usr/local/hadoop/etc/hadoop/workers
+    networks:
+      hadoop-net:
+        aliases:
+         - worker3.hadoop
+        ipv4_address: 172.27.0.5
+    ports:
+      - "50002:50010"
+      - "50102:50075"
+      - "50202:50020"
+      - "8021:8021"
+      - "8022:8022"
+      - "29:22"
+    environment:
+      - HADOOP_CONF_DIR=/usr/local/hadoop/etc/hadoop
+      - HADOOP_HOME=/usr/local/hadoop
+      - HADOOP_COMMON_HOME=/usr/local/hadoop
+      - HADOOP_HDFS_HOME=/usr/local/hadoop
+      - HADOOP_MAPRED_HOME=/usr/local/hadoop
+      - HADOOP_YARN_HOME=/usr/local/hadoop
+    command: bash -c "service ssh start && tail -f /dev/null"
+
+volumes:
+  worker1-data:
+  worker2-data:
+  worker3-data:
+
+networks:
+  hadoop-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.27.0.0/24

@@ -1,0 +1,13 @@
+<configuration>
+    <property>
+        <name>yarn.resourcemanager.hostname</name><value>host.docker.internal</value>
+    </property>
+    <property>
+        <name>yarn.nodemanager.address</name>
+        <value>0.0.0.0:8001</value>
+    </property>
+    <property>
+        <name>yarn.nodemanager.webapp.address</name>
+        <value>0.0.0.0:8002</value>
+    </property>
+</configuration>

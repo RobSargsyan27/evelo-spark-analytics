@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/src/etl/01_vehicle_dim.py" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/etl/02_date_dim.py" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/etl/03_station_dim.py" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/sdk/weather_sdk.py" dialect="GenericSQL" />
+  </component>
+  <component name="SqlResolveMappings">
+    <file url="PROJECT" scope="" />
+  </component>
+</project>
