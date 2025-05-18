@@ -1,3 +1,4 @@
+from pyspark.sql import functions as F
 from src.utils import config_utils as ConfigUtils
 from src.utils import spark_utils as SparkUtils
 
@@ -11,20 +12,9 @@ fact_path = f'{warehouse_path}/ridesFact'
 user_dim = spark.read.format('delta').load(f'{warehouse_path}/userDim')
 station_dim = spark.read.format('delta').load(f'{warehouse_path}/stationDim')
 date_dim = spark.read.format('delta').load(f'{warehouse_path}/dateDim')
-vehicle_dim = spark.read.format('delta').load(f'{warehouse_path}/vehicleDim')
 weather_type_dim = spark.read.format('delta').load(f'{warehouse_path}/weatherDim')
 weather_history = spark.read.option('multiline', 'true').json(f'{weather_history_path}/*')
-
-user_dim.createOrReplaceTempView('user_dim')
-station_dim.createOrReplaceTempView('station_dim')
-date_dim.createOrReplaceTempView('date_dim')
-vehicle_dim.createOrReplaceTempView('vehicle_dim')
-weather_type_dim.createOrReplaceTempView('weather_dim')
-weather_history.createOrReplaceTempView('weather_history')
-
-
-# TRANSFORM
-rides_latest = SparkUtils.run_query_on_db_table(spark,
+rides = SparkUtils.run_query_on_db_table(spark,
     """ 
     ( SELECT rideid, 
        starttime, 
@@ -38,24 +28,47 @@ rides_latest = SparkUtils.run_query_on_db_table(spark,
       JOIN locks el ON r.endlockid = el.lockid
       JOIN locks sl ON r.startlockid = sl.lockid   
     ) AS rides_fact """)
-rides_latest.createOrReplaceTempView('rides_latest')
 
-rides_latest = spark.sql("""
+user_dim.createOrReplaceTempView('user_dim')
+station_dim.createOrReplaceTempView('station_dim')
+date_dim.createOrReplaceTempView('date_dim')
+weather_type_dim.createOrReplaceTempView('weather_dim')
+weather_history.createOrReplaceTempView('weather_history')
+rides.createOrReplaceTempView('rides')
+
+
+# TRANSFORM
+rides_fact_latest = spark.sql("""
 SELECT 
-rl.rideid AS ride_id,
+r.rideid AS ride_id,
 user_dim.user_sk,
-rl.start_station_id,
-rl.end_station_id,
+r.start_station_id,
+r.end_station_id,
 date_dim.date_sk,
 weather_dim.weather_id,
-rl.vehicleid AS vehicle_id,
-rl.distance AS ride_distance,
-rl.duration AS ride_duration
-FROM rides_latest rl
-JOIN user_dim ON rl.subscriptionid = user_dim.subscription_id
-LEFT JOIN date_dim ON cast(rl.starttime AS DATE) = cast(date_dim.date as DATE)
-JOIN weather_history ON date_trunc('hour', rl.starttime) = weather_history.date
+r.vehicleid AS vehicle_id,
+r.distance AS ride_distance,
+r.duration AS ride_duration
+FROM rides r
+JOIN user_dim ON r.subscriptionid = user_dim.subscription_id
+JOIN station_dim ON r.start_station_id = station_dim.station_id 
+LEFT JOIN date_dim ON cast(r.starttime AS DATE) = cast(date_dim.date as DATE)
+JOIN weather_history ON date_trunc('hour', r.starttime) = weather_history.date AND station_dim.zipcode = weather_history.zipcode
 JOIN weather_dim ON weather_history.type = weather_dim.weather_type 
 """)
 
-rides_latest.show(40)
+rides_fact_latest = (rides_fact_latest
+                     .withColumn('row_hash', F.xxhash64(*[F.col(column) for column in rides_fact_latest.columns])))
+
+# LOAD
+rides_fact_current = SparkUtils.get_delta_table(spark, fact_path)
+if rides_fact_current:
+    (rides_fact_current.alias('target').merge(
+        rides_fact_latest.alias('source'),
+        'target.ride_id = source.ride_id')
+     .whenMatchedUpdateAll(condition='target.row_hash != source.row_hash')
+     .whenNotMatchedInsertAll()
+     .execute())
+else:
+    rides_fact_latest.orderBy('ride_id').show(20)
+    rides_fact_latest.coalesce(1).write.format('delta').mode('append').save(fact_path)

@@ -1,5 +1,5 @@
 import os.path
-from datetime import date, timedelta
+from datetime import date
 
 import openmeteo_requests
 import requests_cache
@@ -28,7 +28,7 @@ def get_station_zipcode_data():
 
 
 def get_zipcodes_latest_dates():
-    if not os.path.exists(weather_data_path) & len(os.listdir(weather_data_path)) > 0:
+    if not (os.path.exists(weather_data_path) and len(os.listdir(weather_data_path)) > 0):
         schema = StructType([
             StructField("zipcode", StringType(), False),
             StructField("latest_date", DateType(), False)])
@@ -48,7 +48,7 @@ def fetch_zipcode_weather_data(zipcode):
         "latitude": zipcode["avg_lat"],
         "longitude": zipcode["avg_lon"],
         "start_date": zipcode["latest_date"],
-        "end_date": date.today() - timedelta(days=3),
+        "end_date": date.today(),
         "hourly": ["temperature_2m", "precipitation", "cloud_cover"]
     }
 

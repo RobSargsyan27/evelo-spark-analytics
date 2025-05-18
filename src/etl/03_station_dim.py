@@ -15,7 +15,8 @@ stations_df.createOrReplaceTempView('stations')
 
 #TRANSFORM
 station_dim_latest = spark.sql("""
-SELECT s.stationid AS station_id,
+SELECT DISTINCT 
+s.stationid AS station_id,
 street AS street,
 number AS number,
 zipcode AS zipcode,

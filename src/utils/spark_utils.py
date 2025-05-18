@@ -54,7 +54,7 @@ def get_db_table(table_name, partition_column=None, num_partitions=None, lower_b
     return reader.load()
 
 def run_query_on_db_table(spark , query):
-    return spark.read.jdbc( ConfigUtils.get_property('url'), query, properties=properties )
+    return spark.read.jdbc(ConfigUtils.get_property('url'), query, properties=properties)
 
 
 def get_delta_table(spark, dim_path):
