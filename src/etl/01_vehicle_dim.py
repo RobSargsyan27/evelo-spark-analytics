@@ -33,5 +33,5 @@ if vehicle_dim_current:
      .whenNotMatchedInsertAll()
      .execute())
 else:
-    vehicle_dim_latest.show(10)
+    print(vehicle_dim_latest.count())
     vehicle_dim_latest.coalesce(1).write.format('delta').mode('append').save(dim_path)

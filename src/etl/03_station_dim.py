@@ -16,14 +16,13 @@ stations_df.createOrReplaceTempView('stations')
 #TRANSFORM
 station_dim_latest = spark.sql("""
 SELECT DISTINCT 
-s.stationid AS station_id,
-street AS street,
-number AS number,
-zipcode AS zipcode,
-district AS district,
-gpscoord AS gps_coord
-FROM locks l
-JOIN stations s ON l.stationid = s.stationid
+stationid AS station_id,
+street,
+number,
+zipcode,
+district,
+gpscoord
+FROM stations
 """)
 
 
@@ -37,5 +36,5 @@ if station_dim_current:
      .whenNotMatchedInsertAll()
      .execute())
 else:
-    station_dim_latest.show()
+    print(station_dim_latest.count())
     station_dim_latest.coalesce(1).write.format('delta').mode('append').save(dim_path)

@@ -22,11 +22,11 @@ rides = SparkUtils.run_query_on_db_table(spark,
        el.stationid AS end_station_id, 
        r.vehicleid, 
        subscriptionid,
-       ROUND(haversine_km(r.startpoint, r.endpoint), 3) AS distance,
-       to_char(endtime - starttime, 'HH24:MI:SS') AS duration
+       ROUND( haversine_km(r.startpoint, r.endpoint), 3 ) AS distance,
+       GREATEST( EXTRACT(EPOCH FROM (endtime - starttime))::BIGINT, 0) AS duration
       FROM rides r
-      JOIN locks el ON r.endlockid = el.lockid
-      JOIN locks sl ON r.startlockid = sl.lockid   
+      LEFT JOIN locks el ON r.endlockid = el.lockid
+      LEFT JOIN locks sl ON r.startlockid = sl.lockid   
     ) AS rides_fact """)
 
 user_dim.createOrReplaceTempView('user_dim')
@@ -36,6 +36,7 @@ weather_type_dim.createOrReplaceTempView('weather_dim')
 weather_history.createOrReplaceTempView('weather_history')
 rides.createOrReplaceTempView('rides')
 
+print(rides.count())
 
 # TRANSFORM
 rides_fact_latest = spark.sql("""
@@ -45,16 +46,16 @@ user_dim.user_sk,
 r.start_station_id,
 r.end_station_id,
 date_dim.date_sk,
-weather_dim.weather_id,
+coalesce(weather_dim.weather_id, 4) AS weather_id,
 r.vehicleid AS vehicle_id,
 r.distance AS ride_distance,
 r.duration AS ride_duration
 FROM rides r
 JOIN user_dim ON r.subscriptionid = user_dim.subscription_id
-JOIN station_dim ON r.start_station_id = station_dim.station_id 
+LEFT JOIN station_dim ON r.start_station_id = station_dim.station_id 
 LEFT JOIN date_dim ON cast(r.starttime AS DATE) = cast(date_dim.date as DATE)
-JOIN weather_history ON date_trunc('hour', r.starttime) = weather_history.date AND station_dim.zipcode = weather_history.zipcode
-JOIN weather_dim ON weather_history.type = weather_dim.weather_type 
+LEFT JOIN weather_history ON date_trunc('hour', r.starttime) = weather_history.date AND station_dim.zipcode = weather_history.zipcode
+LEFT JOIN weather_dim ON weather_history.type = weather_dim.weather_type 
 """)
 
 rides_fact_latest = (rides_fact_latest
@@ -70,5 +71,5 @@ if rides_fact_current:
      .whenNotMatchedInsertAll()
      .execute())
 else:
-    rides_fact_latest.orderBy('ride_id').show(20)
+    print(rides_fact_latest.count())
     rides_fact_latest.coalesce(1).write.format('delta').mode('append').save(fact_path)

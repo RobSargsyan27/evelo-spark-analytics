@@ -86,5 +86,5 @@ if user_dim_current:
         })
      .execute())
 else:
-    user_dim_latest.show()
+    print(user_dim_latest.count())
     user_dim_latest.coalesce(1).write.format('delta').mode('append').save(dim_path)
