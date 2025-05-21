@@ -94,7 +94,8 @@ def append_zipcode_weather_data(zipcode_name, data):
     data['year_month'] = data['date'].dt.to_period('M').astype(str)
 
     dir_path = f'{weather_data_path}/{zipcode_name}'
-    os.mkdir(dir_path) if not os.path.isdir(dir_path) else None
+    if not os.path.exists(dir_path) or not os.path.isdir(dir_path):
+        os.makedirs(dir_path, exist_ok=True)
 
     for year_month, group_data in data.groupby('year_month'):
         group_data.drop(columns='year_month')
